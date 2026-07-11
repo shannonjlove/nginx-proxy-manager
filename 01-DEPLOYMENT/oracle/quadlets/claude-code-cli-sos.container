@@ -1,0 +1,27 @@
+[Unit]
+Description=Claude Code CLI Server (sOs)
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+Image=nixery.dev/shell/claude-code:latest
+ContainerName=claude-code-sos
+Environment=TAILSCALE_IP=100.67.229.94
+Environment=NODE_ENV=production
+PublishPort=7777:7777
+Volume=/opt/claude-code:/opt/claude-code
+Volume=/mnt/shared-context:/mnt/shared-context:ro
+HealthCmd=curl -sf http://localhost:7777/health || exit 1
+HealthInterval=30s
+HealthRetries=3
+HealthStartPeriod=60s
+HealthTimeout=10s
+Restart=unless-stopped
+
+[Service]
+Restart=unless-stopped
+RestartPolicy=always
+TimeoutStartSec=120
+
+[Install]
+WantedBy=multi-user.target
