@@ -1,0 +1,30 @@
+[Unit]
+Description=Nginx Proxy Manager
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+Image=docker.io/jc21/nginx-proxy-manager:latest
+ContainerName=npm
+Environment=PUID=1000
+Environment=PGID=1000
+Environment=TZ=UTC
+PublishPort=80:80
+PublishPort=81:81
+PublishPort=443:443
+Volume=/mnt/shared-context/npm/data:/data
+Volume=/mnt/shared-context/npm/letsencrypt:/etc/letsencrypt
+HealthCmd=curl -sf http://localhost/api/version || exit 1
+HealthInterval=30s
+HealthRetries=3
+HealthStartPeriod=60s
+HealthTimeout=10s
+Restart=unless-stopped
+
+[Service]
+Restart=unless-stopped
+RestartPolicy=always
+TimeoutStartSec=900
+
+[Install]
+WantedBy=multi-user.target
